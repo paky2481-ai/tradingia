@@ -15,9 +15,10 @@ Workspace (indice 0..5):
     3 — BacktestWorkspace     (Marco — import graceful con fallback)
     4 — PatternsWorkspace     (Marco — import graceful con fallback)
     5 — SettingsWorkspace     (locale)
+    6 — AllocationWorkspace   (locale, E5 — import graceful con fallback)
 
 Shortcut:
-    Ctrl+1..6  — switch workspace
+    Ctrl+1..7  — switch workspace
     F1         — aiuto
     Ctrl+K     — command palette (placeholder)
     F11        — fullscreen toggle
@@ -84,6 +85,9 @@ def _try_import_workspace(name: str) -> Optional[Type[QWidget]]:
         if name == "patterns":
             from gui.workspaces.patterns import PatternsWorkspace
             return PatternsWorkspace
+        if name == "allocation":
+            from gui.workspaces.allocazione import AllocationWorkspace
+            return AllocationWorkspace
     except ImportError as exc:
         print(f"[main_window] Workspace '{name}' non ancora disponibile: {exc}")
     return None
@@ -112,6 +116,7 @@ _WORKSPACE_DEFS = [
     ("backtest",     None),          # Marco
     ("patterns",     None),          # Marco
     ("settings",     None),          # locale (SettingsWorkspace)
+    ("allocation",   None),          # locale (AllocationWorkspace, E5)
 ]
 
 _WORKSPACE_NAMES = [name for name, _ in _WORKSPACE_DEFS]

@@ -38,6 +38,11 @@ class AppState(QObject):
     broker_latency_changed   = pyqtSignal(int)   # ms
     language_changed         = pyqtSignal(str)   # "it" | "en"
 
+    # E5 — Allocazione (emessi da core/engine_adapter.py via SignalBus bridge)
+    allocation_weights_changed        = pyqtSignal(dict)  # {sym: {"target": f, "current": f}}
+    allocation_status_changed         = pyqtSignal(dict)  # {vol_realized, exposure, drawdown, hwm, breaker_tripped}
+    allocation_engine_active_changed  = pyqtSignal(bool)  # motore allocazione on/off
+
     _instance: "AppState | None" = None
 
     # ------------------------------------------------------------------
@@ -72,6 +77,11 @@ class AppState(QObject):
         self._mode              = "paper"
         self._broker_latency    = 0
         self._language          = "it"
+
+        # E5 — Allocazione: default neutri (motore non in esecuzione)
+        self._allocation_weights: dict = {}
+        self._allocation_status: dict  = {}
+        self._allocation_engine_active = False
 
     # ------------------------------------------------------------------
     # Properties con guard di cambio
@@ -249,6 +259,49 @@ class AppState(QObject):
             from gui.i18n import set_language
             set_language(v)
             self.language_changed.emit(v)
+
+    # ------------------------------------------------------------------
+    # E5 — Allocazione
+    # ------------------------------------------------------------------
+
+    @property
+    def allocation_weights(self) -> dict:
+        """Pesi correnti {symbol: {"target": f, "current": f}}. Vuoto se idle."""
+        return self._allocation_weights
+
+    def set_allocation_weights(self, weights: dict) -> None:
+        """
+        Aggiorna i pesi del motore di allocazione. Emette SEMPRE (heartbeat,
+        come set_scan_symbol) così il workspace vede anche valori identici.
+        """
+        self._allocation_weights = dict(weights or {})
+        self.allocation_weights_changed.emit(self._allocation_weights)
+
+    @property
+    def allocation_status(self) -> dict:
+        """Stato rischio allocazione. Vuoto se idle."""
+        return self._allocation_status
+
+    def set_allocation_status(self, status: dict) -> None:
+        """Aggiorna lo stato rischio (vol, exposure, drawdown, hwm, breaker). Emette sempre."""
+        self._allocation_status = dict(status or {})
+        self.allocation_status_changed.emit(self._allocation_status)
+
+    @property
+    def allocation_engine_active(self) -> bool:
+        return self._allocation_engine_active
+
+    @allocation_engine_active.setter
+    def allocation_engine_active(self, v: bool) -> None:
+        if v != self._allocation_engine_active:
+            self._allocation_engine_active = v
+            self.allocation_engine_active_changed.emit(v)
+            if not v:
+                # Reset a idle neutro quando il motore si ferma (come clear_scan_symbol)
+                self._allocation_weights = {}
+                self._allocation_status = {}
+                self.allocation_weights_changed.emit({})
+                self.allocation_status_changed.emit({})
 
     # ------------------------------------------------------------------
     # Bridge SignalBus → AppState

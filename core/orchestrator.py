@@ -19,6 +19,7 @@ from notifications.notifier import notifier
 from database.db import init_db
 from utils.logger import get_logger
 from core.signal_bus import get_bus, AIResultEvent
+from core.engine_interface import AbstractEngine, adapter_enabled
 
 _RETRAIN_STAMP_FILE = Path(settings.ml.models_dir) / ".last_retrain.json"
 
@@ -31,7 +32,8 @@ class TradingOrchestrator:
     Runs continuously, processes all instruments, executes signals.
     """
 
-    def __init__(self, broker=None, paper_mode: bool = True):
+    def __init__(self, broker=None, paper_mode: bool = True,
+                 engine: Optional[AbstractEngine] = None):
         self.paper_mode = paper_mode
         self.data_feed = UniversalDataFeed()
         self.strategy_manager = StrategyManager()
@@ -42,6 +44,27 @@ class TradingOrchestrator:
         self._running = False
         self._scan_interval = 60   # seconds between full scans
         self._ws_broadcast = None  # injected by dashboard
+
+        # [Fase 1 — ENGINE_CONSOLIDATION.md] Contratto engine via adapter.
+        # Flag-gated: con ENGINE_USE_ADAPTER=0 (default) `self.engine` resta
+        # None e il comportamento è identico a prima. Se un engine concreto
+        # viene passato via parametro, viene usato com'è (o wrappato se già
+        # un adapter non lo è).
+        self.engine: Optional[AbstractEngine] = engine
+        if self.engine is not None and not isinstance(self.engine, AbstractEngine):
+            from core.engine_adapter import EngineAdapter
+            self.engine = EngineAdapter(self.engine)
+        elif self.engine is None and adapter_enabled():
+            try:
+                from core.engine import TradingEngine
+                from core.engine_adapter import EngineAdapter
+                self.engine = EngineAdapter(TradingEngine())
+                logger.info("EngineAdapter interposto (ENGINE_USE_ADAPTER=1)")
+            except Exception as e:
+                logger.warning(
+                    f"EngineAdapter non attivabile ({e}) — continuo senza engine"
+                )
+                self.engine = None
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
 

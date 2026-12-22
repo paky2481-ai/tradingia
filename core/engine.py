@@ -21,14 +21,17 @@ from __future__ import annotations
 
 import asyncio
 import json
+from abc import ABC, abstractmethod
 from datetime import datetime, timezone, time as dtime
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional
+import os
 
 import numpy as np
 import pandas as pd
 
 from brokers.paper_broker import PaperBroker
+from core.engine_interface import AbstractEngine
 from core.signal_bus import (
     get_bus,
     ScanResultEvent, TradeOpenedEvent, TradeClosedEvent,
@@ -79,8 +82,12 @@ STATE_FILE = Path.home() / ".tradingia_engine_state.json"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-class TradingEngine:
-    """Motore di trading completamente automatico con integrazione GUI."""
+class TradingEngine(AbstractEngine):
+    """Motore di trading completamente automatico con integrazione GUI.
+
+    [Fase 1 — ENGINE_CONSOLIDATION.md] Implementa l'ABC `AbstractEngine`.
+    Solo aggiunte retrocompatibili: nessuna logica esistente modificata.
+    """
 
     def __init__(
         self,
@@ -666,3 +673,28 @@ class TradingEngine:
             "open_pos":     self._positions,
             "total_return": (account.equity - self._start_equity) / self._start_equity * 100,
         }
+
+    # ─────────────────────────────────────────────────────────────────────
+    # Contratto AbstractEngine (Fase 1 — ENGINE_CONSOLIDATION.md)
+    # Solo aggiunte: non alterano il comportamento esistente.
+    # ─────────────────────────────────────────────────────────────────────
+
+    async def start(self):
+        """Alias del contratto per `run()` (loop completo)."""
+        await self.run()
+
+    def is_running(self) -> bool:
+        return self._running
+
+    async def get_equity(self) -> float:
+        """Equity corrente del broker (async: il broker è I/O)."""
+        account = await self.broker.get_account()
+        return float(account.equity)
+
+    async def get_positions(self) -> List[dict]:
+        """Posizioni aperte del broker (dict, stesso formato di PaperBroker.get_positions)."""
+        return await self.broker.get_positions()
+
+    def get_daily_pnl(self) -> float:
+        """P&L giornaliero accumulato dall'engine (stato interno, sync)."""
+        return float(self._daily_pnl)

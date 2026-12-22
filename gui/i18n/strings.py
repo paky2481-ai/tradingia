@@ -341,6 +341,31 @@ IT: dict[str, str] = {
 
     # ---- workspace.analysis label (renamed to AI Observatory) ------------------
     "workspace.analysis":              "Osservatorio AI",
+
+    # ---- E5 — Allocation workspace ---------------------------------------------
+    "workspace.allocation":            "Allocazione",
+    "workspace.subtitle.allocation":   "Pesi target ERC · vol target 12% · circuit breaker drawdown",
+    "allocation.btn_enable":           "⚖  Attiva Allocazione",
+    "allocation.btn_disable":          "⏸  Disattiva Allocazione",
+    "allocation.btn_tooltip":          "Attiva il motore di allocazione (richiede il motore principale in esecuzione)",
+    "allocation.col_symbol":           "STRUMENTO",
+    "allocation.col_target":           "TARGET",
+    "allocation.col_current":          "ATTUALE",
+    "allocation.col_deviation":        "DEVIAZIONE",
+    "allocation.deviation_tooltip":    "Deviazione dal peso target: destra = sovrappesato, sinistra = sottopesato",
+    "allocation.circuit_breaker":      "CIRCUIT BREAKER",
+    "allocation.cb_idle":              "Idle",
+    "allocation.cb_ok":                "Esposizione normale",
+    "allocation.cb_scaling":           "Scaling in corso (≤ floor 30%)",
+    "allocation.cb_tripped":           "Intervento — floor 30%",
+    "allocation.cb_help_title":        "Circuit Breaker",
+    "allocation.cb_help_body":         "Quando il drawdown supera la soglia, il motore riduce l'esposizione fino al floor del 30%. La barra mostra l'esposizione corrente rispetto al floor.",
+    "allocation.kpi_drawdown":         "DRAWDOWN",
+    "allocation.kpi_hwm":              "HWM",
+    "allocation.gauge_vol":            "VOL REALIZZATA / TARGET 12%",
+    "allocation.vol_help_title":       "Vol realizzata",
+    "allocation.vol_help_body":        "Volatilità realizzata del portafoglio rispetto al target 12% annualizzato. Sopra il target il motore riduce l'esposizione.",
+    "allocation.empty_state":          "Motore di allocazione non attivo.\nAttiva il motore principale, poi ⚖ Attiva Allocazione.",
 }
 
 
@@ -666,6 +691,31 @@ EN: dict[str, str] = {
 
     # ---- workspace.analysis label (renamed to AI Observatory) ------------------
     "workspace.analysis":              "AI Observatory",
+
+    # ---- E5 — Allocation workspace ---------------------------------------------
+    "workspace.allocation":            "Allocation",
+    "workspace.subtitle.allocation":   "ERC target weights · 12% vol target · drawdown circuit breaker",
+    "allocation.btn_enable":           "⚖  Enable Allocation",
+    "allocation.btn_disable":          "⏸  Disable Allocation",
+    "allocation.btn_tooltip":          "Enable the allocation engine (requires the main engine to be running)",
+    "allocation.col_symbol":           "SYMBOL",
+    "allocation.col_target":           "TARGET",
+    "allocation.col_current":          "CURRENT",
+    "allocation.col_deviation":        "DEVIATION",
+    "allocation.deviation_tooltip":    "Deviation from target weight: right = overweight, left = underweight",
+    "allocation.circuit_breaker":      "CIRCUIT BREAKER",
+    "allocation.cb_idle":              "Idle",
+    "allocation.cb_ok":                "Normal exposure",
+    "allocation.cb_scaling":           "Scaling down (≤ 30% floor)",
+    "allocation.cb_tripped":           "Tripped — 30% floor",
+    "allocation.cb_help_title":        "Circuit Breaker",
+    "allocation.cb_help_body":         "When drawdown exceeds the threshold, the engine scales exposure down to the 30% floor. The bar shows current exposure versus the floor.",
+    "allocation.kpi_drawdown":         "DRAWDOWN",
+    "allocation.kpi_hwm":              "HWM",
+    "allocation.gauge_vol":            "REALIZED VOL / 12% TARGET",
+    "allocation.vol_help_title":       "Realized vol",
+    "allocation.vol_help_body":        "Portfolio realized volatility versus the 12% annualized target. Above target the engine scales exposure down.",
+    "allocation.empty_state":          "Allocation engine not active.\nStart the main engine, then ⚖ Enable Allocation.",
 }
 
 
