@@ -1,7 +1,7 @@
 """
 gui/widgets/activity_bar.py
 Barra di navigazione verticale 56px stile VS Code/Bloomberg.
-Sei pulsanti icona per switch workspace — parte del layout root MainWindow.
+Sette pulsanti icona per switch workspace — parte del layout root MainWindow.
 """
 
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -32,6 +32,7 @@ _WORKSPACE_DEFS = [
     (3, "▦", "workspace.backtest"),     # ▦
     (4, "✦", "workspace.patterns"),     # ✦
     (5, "⚙", "workspace.settings"),     # ⚙
+    (6, "⚖", "workspace.allocation"),   # ⚖ E5 — Allocazione
 ]
 
 _QSS_ACTIVITY_BAR = """
@@ -87,10 +88,10 @@ class _ActivityButton(QPushButton):
 
 
 class ActivityBar(QFrame):
-    """Barra verticale 56px con 6 pulsanti icona per switch workspace."""
+    """Barra verticale 56px con 7 pulsanti icona per switch workspace."""
 
     # Segnale emesso quando l'utente clicca un'icona
-    workspace_changed = pyqtSignal(int)  # idx 0..5
+    workspace_changed = pyqtSignal(int)  # idx 0..6
 
     def __init__(self, parent=None):
         super().__init__(parent)
