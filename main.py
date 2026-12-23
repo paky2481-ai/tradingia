@@ -110,6 +110,29 @@ def gui(autorun, capital, mode):
 
 
 @cli.command()
+@click.option("--host", default="127.0.0.1", help="Host della web app")
+@click.option("--port", default=8080, type=int, help="Porta della web app")
+@click.option("--capital", default=1000.0, help="Capitale iniziale in EUR (default: 1000)")
+@click.option("--mode", type=click.Choice(["paper", "live"]), default="paper",
+              help="paper = simulato | live = soldi reali (richiede broker API)")
+def web(host, port, capital, mode):
+    """
+    Avvia la web app HTML/JS con backend API Python locale.
+
+    Esempi:
+        python main.py web                              # http://127.0.0.1:8080
+        python main.py web --host 0.0.0.0 --port 9000   # accessibile in rete
+    """
+    if mode == "live":
+        click.confirm(
+            "⚠️  LIVE TRADING — soldi reali a rischio. Continuare?", abort=True
+        )
+    from web.server import main as run_web
+
+    run_web(host=host, port=port, capital=capital, mode=mode)
+
+
+@cli.command()
 @click.option("--capital", default=1000.0, help="Capitale iniziale in EUR (default: 1000)")
 @click.option("--mode", type=click.Choice(["paper", "live"]), default="paper",
               help="paper = simulato | live = soldi reali (richiede broker API)")

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="TradingIA — terminale di trading algoritmico AI-driven">
+<title>TradingIA — Terminale di Trading</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6feb'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,sans-serif' font-size='20' font-weight='700' fill='%23fff' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#workspace-root">Salta al contenuto</a>
+
+<div class="app">
+
+  <!-- ══════════════════════════ ACTIVITY BAR ══════════════════════════ -->
+  <nav class="activity-bar" aria-label="Navigazione workspace">
+    <ul class="activity-list" role="tablist" aria-orientation="vertical">
+      <li role="none">
+        <button type="button" class="activity-btn is-active" role="tab" aria-selected="true"
+                aria-controls="ws-dashboard" data-workspace="dashboard" title="Cruscotto (Ctrl+1)">
+          <span class="activity-icon" aria-hidden="true">&#8984;</span>
+          <span class="activity-label">Cruscotto</span>
+        </button>
+      </li>
+      <li role="none">
+        <button type="button" class="activity-btn" role="tab" aria-selected="false"
+                aria-controls="ws-operativo" data-workspace="operativo" title="Operativo (Ctrl+2)">
+          <span class="activity-icon" aria-hidden="true">&#8599;</span>
+          <span class="activity-label">Operativo</span>
+        </button>
+      </li>
+      <li role="none">
+        <button type="button" class="activity-btn" role="tab" aria-selected="false"
+                aria-controls="ws-osservatorio" data-workspace="osservatorio" title="Osservatorio AI (Ctrl+3)">
+          <span class="activity-icon" aria-hidden="true">&#9675;</span>
+          <span class="activity-label">Osservatorio AI</span>
+        </button>
+      </li>
+      <li role="none">
+        <button type="button" class="activity-btn" role="tab" aria-selected="false"
+                aria-controls="ws-backtest" data-workspace="backtest" title="Backtest (Ctrl+4)">
+          <span class="activity-icon" aria-hidden="true">&#9638;</span>
+          <span class="activity-label">Backtest</span>
+        </button>
+      </li>
+      <li role="none">
+        <button type="button" class="activity-btn" role="tab" aria-selected="false"
+                aria-controls="ws-pattern" data-workspace="pattern" title="Pattern (Ctrl+5)">
+          <span class="activity-icon" aria-hidden="true">&#10022;</span>
+          <span class="activity-label">Pattern</span>
+        </button>
+      </li>
+      <li role="none">
+        <button type="button" class="activity-btn" role="tab" aria-selected="false"
+                aria-controls="ws-impostazioni" data-workspace="impostazioni" title="Impostazioni (Ctrl+6)">
+          <span class="activity-icon" aria-hidden="true">&#9881;</span>
+          <span class="activity-label">Impostazioni</span>
+        </button>
+      </li>
+      <li role="none">
+        <button type="button" class="activity-btn" role="tab" aria-selected="false"
+                aria-controls="ws-allocazione" data-workspace="allocazione" title="Allocazione (Ctrl+7)">
+          <span class="activity-icon" aria-hidden="true">&#9876;</span>
+          <span class="activity-label">Allocazione</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="app-main">
+
+    <!-- ══════════════════════════ TOP BAR ══════════════════════════ -->
+    <header class="top-bar" role="banner">
+      <div class="top-brand">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span class="brand-name">TradingIA</span>
+      </div>
+
+      <div class="top-kpis">
+        <div class="kpi" id="kpi-engine" title="Stato del motore di trading">
+          <span class="kpi-label">ENGINE</span>
+          <span class="kpi-value"><span class="status-dot" id="engine-dot" data-state="idle" aria-hidden="true"></span><span id="engine-state">—</span></span>
+        </div>
+        <div class="kpi" id="kpi-equity" title="Capitale totale (cash + valore posizioni aperte)">
+          <span class="kpi-label">CAPITALE</span>
+          <span class="kpi-value mono" id="top-equity">—</span>
+        </div>
+        <div class="kpi" id="kpi-pnl" title="Profitto/perdita realizzato + non realizzato di oggi">
+          <span class="kpi-label">P&amp;L OGGI</span>
+          <span class="kpi-value mono" id="top-pnl">—</span>
+        </div>
+        <div class="kpi" id="kpi-positions" title="Posizioni attualmente aperte">
+          <span class="kpi-label">POSIZIONI</span>
+          <span class="kpi-value mono" id="top-positions">—</span>
+        </div>
+        <div class="kpi" id="kpi-mode" title="PAPER = simulato · LIVE = soldi reali">
+          <span class="kpi-label">MODALITÀ</span>
+          <span class="kpi-value"><span class="pill" id="top-mode" data-mode="unknown">—</span></span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <span class="conn-badge" id="conn-badge" data-state="offline" title="Stato connessione backend">
+          <span class="status-dot" id="conn-dot" data-state="offline" aria-hidden="true"></span>
+          <span id="conn-text">Offline</span>
+        </span>
+        <time class="clock mono" id="utc-clock" datetime="" aria-label="Ora UTC">--:--:-- UTC</time>
+        <button type="button" class="btn btn-danger btn-engine" id="btn-engine" data-action="stop">
+          <span id="btn-engine-label">&#9646; FERMA</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════ WORKSPACES ══════════════════════════ -->
+    <main class="workspace-root" id="workspace-root" tabindex="-1">
+
+      <!-- ─────────────── CRUSCOTTO ─────────────── -->
+      <section class="workspace is-active" id="ws-dashboard" role="tabpanel" aria-labelledby="ws-dashboard-title">
+        <div class="ws-head">
+          <h1 class="ws-title" id="ws-dashboard-title">Cruscotto</h1>
+          <p class="ws-subtitle">Panoramica live di mercato e posizioni</p>
+        </div>
+
+        <div class="dash-grid">
+          <!-- Watchlist -->
+          <section class="panel panel-watchlist" aria-label="Lista strumenti">
+            <header class="panel-head">
+              <h2 class="panel-title">LISTA STRUMENTI</h2>
+              <div class="panel-head-actions">
+                <input type="search" id="watchlist-filter" class="input input-sm" placeholder="Filtro…" aria-label="Filtra watchlist">
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-watchlist-refresh" title="Aggiorna quotazioni">&#8635;</button>
+              </div>
+            </header>
+            <div class="panel-body panel-body-scroll">
+              <table class="table table-dense" id="watchlist-table">
+                <caption class="sr-only">Strumenti monitorati con prezzo e variazione</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">SIMBOLO</th>
+                    <th scope="col" class="ta-r">PREZZO</th>
+                    <th scope="col" class="ta-r">VAR %</th>
+                    <th scope="col" class="ta-r">VOL</th>
+                  </tr>
+                </thead>
+                <tbody id="watchlist-body">
+                  <tr class="row-empty"><td colspan="4">Nessun dato</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Chart + KPI -->
+          <section class="panel panel-chart" aria-label="Grafico e indicatori">
+            <header class="panel-head panel-head-chart">
+              <div class="chart-controls">
+                <label class="sr-only" for="symbol-select">Strumento</label>
+                <select id="symbol-select" class="input input-sm" aria-label="Strumento selezionato"></select>
+                <div class="segmented" role="group" aria-label="Timeframe" id="tf-group">
+                  <button type="button" class="seg-btn" data-tf="1m">1M</button>
+                  <button type="button" class="seg-btn" data-tf="5m">5M</button>
+                  <button type="button" class="seg-btn" data-tf="15m">15M</button>
+                  <button type="button" class="seg-btn is-active" data-tf="1h">1H</button>
+                  <button type="button" class="seg-btn" data-tf="4h">4H</button>
+                  <button type="button" class="seg-btn" data-tf="1d">1D</button>
+                  <button type="button" class="seg-btn" data-tf="1w">1W</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-chart-refresh" title="Ricarica grafico">&#8635;</button>
+              </div>
+              <div class="chart-info" id="chart-info">
+                <span class="chart-price mono" id="chart-price">—</span>
+                <span class="chart-change mono" id="chart-change">—</span>
+                <span class="chart-tf mono" id="chart-tf">—</span>
+              </div>
+            </header>
+
+            <div class="chart-wrap" id="chart-wrap">
+              <canvas id="candle-canvas" role="img" aria-label="Grafico candlestick"></canvas>
+              <div class="chart-overlay" id="chart-overlay" hidden>
+                <span class="spinner" aria-hidden="true"></span><span id="chart-overlay-text">Caricamento…</span>
+              </div>
+              <div class="chart-tooltip" id="chart-tooltip" hidden aria-hidden="true"></div>
+            </div>
+
+            <!-- KPI tecnici -->
+            <div class="kpi-strip" id="analysis-strip" aria-label="Indicatori tecnici">
+              <div class="kpi-cell"><span class="kpi-cell-label">REGIME</span><span class="kpi-cell-value" id="an-regime">—</span></div>
+              <div class="kpi-cell"><span class="kpi-cell-label">HURST</span><span class="kpi-cell-value mono" id="an-hurst">—</span></div>
+              <div class="kpi-cell"><span class="kpi-cell-label">CICLO</span><span class="kpi-cell-value mono" id="an-cycle">—</span></div>
+              <div class="kpi-cell"><span class="kpi-cell-label">ATR</span><span class="kpi-cell-value mono" id="an-atr">—</span></div>
+              <div class="kpi-cell"><span class="kpi-cell-label">RSI</span><span class="kpi-cell-value mono" id="an-rsi">—</span></div>
+              <div class="kpi-cell"><span class="kpi-cell-label">MACD</span><span class="kpi-cell-value mono" id="an-macd">—</span></div>
+            </div>
+
+            <!-- Fundamentals -->
+            <div class="fund-strip" id="fund-strip" aria-label="Dati fondamentali">
+              <span class="fund-label">FONDAMENTALI</span>
+              <span class="fund-item"><span class="fund-key">P/E</span><span class="fund-val mono" id="fund-pe">—</span></span>
+              <span class="fund-item"><span class="fund-key">Cap. Mercato</span><span class="fund-val mono" id="fund-mktcap">—</span></span>
+              <span class="fund-item"><span class="fund-key">Div.</span><span class="fund-val mono" id="fund-div">—</span></span>
+              <span class="fund-item"><span class="fund-key">Beta</span><span class="fund-val mono" id="fund-beta">—</span></span>
+              <span class="fund-item"><span class="fund-key">Score</span><span class="fund-val mono" id="fund-score">—</span></span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ─────────────── OPERATIVO ─────────────── -->
+      <section class="workspace" id="ws-operativo" role="tabpanel" aria-labelledby="ws-operativo-title" hidden>
+        <div class="ws-head">
+          <h1 class="ws-title" id="ws-operativo-title">Operativo</h1>
+          <p class="ws-subtitle">Crea e gestisci ordini</p>
+        </div>
+
+        <div class="op-grid">
+          <section class="panel panel-order" aria-label="Nuovo ordine">
+            <header class="panel-head"><h2 class="panel-title">NUOVO ORDINE</h2></header>
+            <form class="panel-body form" id="order-form" novalidate>
+              <div class="field">
+                <label class="field-label" for="order-symbol">STRUMENTO</label>
+                <input type="text" class="input mono" id="order-symbol" name="symbol" list="symbol-list" placeholder="es. EURUSD=X" autocomplete="off" required>
+                <datalist id="symbol-list"></datalist>
+              </div>
+
+              <fieldset class="field">
+                <legend class="field-label">DIREZIONE</legend>
+                <div class="seg seg-wide" role="group" aria-label="Direzione ordine">
+                  <button type="button" class="seg-btn seg-buy is-active" data-dir="BUY" aria-pressed="true">BUY</button>
+                  <button type="button" class="seg-btn seg-sell" data-dir="SELL" aria-pressed="false">SELL</button>
+                </div>
+              </fieldset>
+
+              <div class="field">
+                <label class="field-label" for="order-qty">QUANTITÀ</label>
+                <input type="number" class="input mono" id="order-qty" name="quantity" value="1000" min="0" step="1" required>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="order-sl">STOP LOSS</label>
+                <input type="number" class="input mono" id="order-sl" name="stop_loss" placeholder="—" min="0" step="any">
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="order-tp">TAKE PROFIT</label>
+                <input type="number" class="input mono" id="order-tp" name="take_profit" placeholder="—" min="0" step="any">
+              </div>
+
+              <div class="risk-box" id="order-risk" aria-label="Informazioni rischio">
+                <div class="risk-row"><span>Prezzo corrente</span><span class="mono" id="order-last-price">—</span></div>
+                <div class="risk-row"><span>Capitale a rischio</span><span class="mono" id="order-risk-capital">—</span></div>
+                <div class="risk-row"><span>R:R stimato</span><span class="mono" id="order-risk-rr">—</span></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="btn-order-submit">INVIA ORDINE</button>
+              <p class="form-msg" id="order-msg" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="panel panel-positions" aria-label="Posizioni aperte">
+            <header class="panel-head">
+              <h2 class="panel-title">POSIZIONI APERTE</h2>
+              <div class="panel-head-actions">
+                <span class="total-pnl mono" id="positions-total-pnl">—</span>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-positions-refresh" title="Aggiorna posizioni">&#8635;</button>
+              </div>
+            </header>
+            <div class="panel-body panel-body-scroll">
+              <table class="table table-dense" id="positions-table">
+                <caption class="sr-only">Posizioni aperte con P&amp;L e chiusura</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">STRUMENTO</th>
+                    <th scope="col">DIR</th>
+                    <th scope="col" class="ta-r">QTÀ</th>
+                    <th scope="col" class="ta-r">ENTRATA</th>
+                    <th scope="col" class="ta-r">CORRENTE</th>
+                    <th scope="col" class="ta-r">P&amp;L</th>
+                    <th scope="col" class="ta-r">P&amp;L %</th>
+                    <th scope="col" class="ta-r">SL</th>
+                    <th scope="col" class="ta-r">TP</th>
+                    <th scope="col">AZIONE</th>
+                  </tr>
+                </thead>
+                <tbody id="positions-body">
+                  <tr class="row-empty"><td colspan="10">Nessuna posizione aperta</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ─────────────── OSSERVATORIO AI ─────────────── -->
+      <section class="workspace" id="ws-osservatorio" role="tabpanel" aria-labelledby="ws-osservatorio-title" hidden>
+        <div class="ws-head">
+          <h1 class="ws-title" id="ws-osservatorio-title">Osservatorio AI</h1>
+          <p class="ws-subtitle">Stato del backend AI, eventi live e segnali generati</p>
+        </div>
+
+        <div class="obs-grid">
+          <section class="panel panel-scan" aria-label="Simboli in scan">
+            <header class="panel-head"><h2 class="panel-title">SIMBOLI IN SCAN</h2></header>
+            <div class="panel-body panel-body-scroll">
+              <ul class="scan-list" id="scan-list">
+                <li class="row-empty">Nessun dato</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="panel panel-events" aria-label="Log eventi">
+            <header class="panel-head">
+              <h2 class="panel-title">LOG EVENTI</h2>
+              <div class="panel-head-actions">
+                <span class="muted-xs" id="events-count">—</span>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-events-refresh" title="Aggiorna eventi">&#8635;</button>
+              </div>
+            </header>
+            <div class="panel-body panel-body-scroll">
+              <ul class="event-log" id="event-log">
+                <li class="row-empty">Nessun evento</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="obs-bottom">
+          <section class="panel panel-signals" aria-label="Segnali AI">
+            <header class="panel-head"><h2 class="panel-title">SEGNALI AI</h2></header>
+            <div class="panel-body panel-body-scroll">
+              <table class="table table-dense" id="signals-table">
+                <caption class="sr-only">Segnali AI generati</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">ORA</th>
+                    <th scope="col">SIMBOLO</th>
+                    <th scope="col">DIR</th>
+                    <th scope="col" class="ta-r">CONF</th>
+                    <th scope="col">STRATEGIA</th>
+                    <th scope="col">REGIME</th>
+                  </tr>
+                </thead>
+                <tbody id="signals-body">
+                  <tr class="row-empty"><td colspan="6">Nessun segnale</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel panel-perf" aria-label="Performance AI">
+            <header class="panel-head"><h2 class="panel-title">PERFORMANCE AI</h2></header>
+            <div class="panel-body">
+              <div class="metric-grid">
+                <div class="metric"><span class="metric-label">PREDIZIONI</span><span class="metric-value mono" id="perf-predictions">—</span></div>
+                <div class="metric"><span class="metric-label">HIT RATE</span><span class="metric-value mono" id="perf-hitrate">—</span></div>
+                <div class="metric"><span class="metric-label">ACCURACY 50</span><span class="metric-value mono" id="perf-accuracy">—</span></div>
+                <div class="metric"><span class="metric-label">CONFIDENZA MEDIA</span><span class="metric-value mono" id="perf-confavg">—</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ─────────────── BACKTEST ─────────────── -->
+      <section class="workspace" id="ws-backtest" role="tabpanel" aria-labelledby="ws-backtest-title" hidden>
+        <div class="ws-head">
+          <h1 class="ws-title" id="ws-backtest-title">Backtest</h1>
+          <p class="ws-subtitle">Simulazione storica strategie</p>
+        </div>
+
+        <section class="panel panel-bt-form" aria-label="Parametri backtest">
+          <form class="panel-body form form-inline" id="backtest-form" novalidate>
+            <div class="field">
+              <label class="field-label" for="bt-symbol">STRUMENTO</label>
+              <input type="text" class="input mono" id="bt-symbol" list="symbol-list" placeholder="EURUSD=X" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="field-label" for="bt-strategy">STRATEGIA</label>
+              <select class="input" id="bt-strategy">
+                <option value="trend_following">Trend Following</option>
+                <option value="mean_reversion">Mean Reversion</option>
+                <option value="breakout">Breakout</option>
+                <option value="scalping">Scalping</option>
+                <option value="ai_ensemble">AI Ensemble</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="bt-tf">TIMEFRAME</label>
+              <select class="input" id="bt-tf">
+                <option value="1m">1M</option>
+                <option value="5m">5M</option>
+                <option value="15m">15M</option>
+                <option value="1h" selected>1H</option>
+                <option value="4h">4H</option>
+                <option value="1d">1D</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="bt-capital">CAPITALE</label>
+              <input type="number" class="input mono" id="bt-capital" value="10000" min="0" step="any">
+            </div>
+            <div class="field">
+              <label class="field-label" for="bt-days">GIORNI</label>
+              <input type="number" class="input mono" id="bt-days" value="365" min="1" step="1">
+            </div>
+            <div class="field field-action">
+              <button type="submit" class="btn btn-primary" id="btn-backtest-run">&#9654; ESEGUI BACKTEST</button>
+            </div>
+            <p class="form-msg" id="backtest-msg" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <div class="bt-grid">
+          <section class="panel panel-bt-metrics" aria-label="Metriche backtest">
+            <header class="panel-head"><h2 class="panel-title">METRICHE</h2></header>
+            <div class="panel-body">
+              <div class="metric-grid metric-grid-3">
+                <div class="metric"><span class="metric-label">RENDIMENTO</span><span class="metric-value mono" id="bt-return">—</span></div>
+                <div class="metric"><span class="metric-label">REND. ANN.</span><span class="metric-value mono" id="bt-ann-return">—</span></div>
+                <div class="metric"><span class="metric-label">SHARPE</span><span class="metric-value mono" id="bt-sharpe">—</span></div>
+                <div class="metric"><span class="metric-label">SORTINO</span><span class="metric-value mono" id="bt-sortino">—</span></div>
+                <div class="metric"><span class="metric-label">MAX DRAWDOWN</span><span class="metric-value mono" id="bt-drawdown">—</span></div>
+                <div class="metric"><span class="metric-label">WIN RATE</span><span class="metric-value mono" id="bt-winrate">—</span></div>
+                <div class="metric"><span class="metric-label">PROFIT FACTOR</span><span class="metric-value mono" id="bt-pf">—</span></div>
+                <div class="metric"><span class="metric-label">N. TRADE</span><span class="metric-value mono" id="bt-trades">—</span></div>
+                <div class="metric"><span class="metric-label">CAP. FINALE</span><span class="metric-value mono" id="bt-final">—</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel panel-bt-chart" aria-label="Equity curve">
+            <header class="panel-head"><h2 class="panel-title">EQUITY CURVE</h2></header>
+            <div class="chart-wrap chart-wrap-eq" id="bt-chart-wrap">
+              <canvas id="equity-canvas" role="img" aria-label="Curva di capitale del backtest"></canvas>
+              <div class="chart-overlay" id="bt-chart-overlay" hidden>
+                <span class="spinner" aria-hidden="true"></span><span id="bt-chart-overlay-text">Nessun dato</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel panel-bt-trades" aria-label="Trade log">
+          <header class="panel-head"><h2 class="panel-title">TRADE LOG</h2></header>
+          <div class="panel-body panel-body-scroll">
+            <table class="table table-dense" id="bt-trades-table">
+              <caption class="sr-only">Elenco trade del backtest</caption>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">INGRESSO</th>
+                  <th scope="col">USCITA</th>
+                  <th scope="col">DIR</th>
+                  <th scope="col" class="ta-r">QTY</th>
+                  <th scope="col" class="ta-r">ENTRY</th>
+                  <th scope="col" class="ta-r">EXIT</th>
+                  <th scope="col" class="ta-r">P&amp;L</th>
+                  <th scope="col" class="ta-r">P&amp;L %</th>
+                </tr>
+              </thead>
+              <tbody id="bt-trades-body">
+                <tr class="row-empty"><td colspan="9">Nessun dato</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ─────────────── PATTERN ─────────────── -->
+      <section class="workspace" id="ws-pattern" role="tabpanel" aria-labelledby="ws-pattern-title" hidden>
+        <div class="ws-head">
+          <h1 class="ws-title" id="ws-pattern-title">Pattern</h1>
+          <p class="ws-subtitle">Riconoscimento pattern grafici</p>
+        </div>
+
+        <div class="pat-grid">
+          <section class="panel panel-pattern-table" aria-label="Tabella pattern">
+            <header class="panel-head">
+              <h2 class="panel-title">PATTERN ATTIVI</h2>
+              <div class="panel-head-actions">
+                <span class="muted-xs" id="pattern-count">—</span>
+                <label class="sr-only" for="pattern-filter">Filtra pattern</label>
+                <input type="search" class="input input-sm" id="pattern-filter" placeholder="Filtro…">
+              </div>
+            </header>
+            <div class="panel-body panel-body-scroll">
+              <table class="table table-dense" id="pattern-table">
+                <caption class="sr-only">Pattern rilevati con direzione, stato e confidenza</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">SIMBOLO</th>
+                    <th scope="col">PATTERN</th>
+                    <th scope="col">DIREZIONE</th>
+                    <th scope="col">STATO</th>
+                    <th scope="col" class="ta-r">CONF %</th>
+                    <th scope="col">TF</th>
+                    <th scope="col" class="ta-r">DA (MIN)</th>
+                    <th scope="col" class="ta-r">TARGET</th>
+                  </tr>
+                </thead>
+                <tbody id="pattern-body">
+                  <tr class="row-empty"><td colspan="8">Nessun pattern</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel panel-pattern-detail" aria-label="Dettaglio pattern">
+            <header class="panel-head"><h2 class="panel-title">DETTAGLIO</h2></header>
+            <div class="panel-body" id="pattern-detail">
+              <p class="empty-state">Seleziona un pattern per visualizzarne i dettagli</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ─────────────── IMPOSTAZIONI ─────────────── -->
+      <section class="workspace" id="ws-impostazioni" role="tabpanel" aria-labelledby="ws-impostazioni-title" hidden>
+        <div class="ws-head">
+          <h1 class="ws-title" id="ws-impostazioni-title">Impostazioni</h1>
+          <p class="ws-subtitle">Parametri di sistema e informazioni runtime</p>
+        </div>
+
+        <div class="set-grid">
+          <section class="panel panel-set-params" aria-label="Parametri">
+            <header class="panel-head"><h2 class="panel-title">PARAMETRI</h2></header>
+            <div class="panel-body panel-body-scroll">
+              <table class="table table-dense" id="settings-table">
+                <caption class="sr-only">Parametri di configurazione attivi</caption>
+                <thead><tr><th scope="col">CHIAVE</th><th scope="col">VALORE</th></tr></thead>
+                <tbody id="settings-body">
+                  <tr class="row-empty"><td colspan="2">Nessun dato</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel panel-set-info" aria-label="Informazioni sistema">
+            <header class="panel-head"><h2 class="panel-title">INFORMAZIONI SISTEMA</h2></header>
+            <div class="panel-body">
+              <dl class="info-list" id="system-info">
+                <div class="info-row"><dt>Versione app</dt><dd class="mono" id="info-version">—</dd></div>
+                <div class="info-row"><dt>Backend</dt><dd class="mono" id="info-backend">—</dd></div>
+                <div class="info-row"><dt>Stato health</dt><dd class="mono" id="info-health">—</dd></div>
+                <div class="info-row"><dt>Modalità</dt><dd class="mono" id="info-mode">—</dd></div>
+                <div class="info-row"><dt>Broker</dt><dd class="mono" id="info-broker">—</dd></div>
+                <div class="info-row"><dt>Ultimo aggiornamento</dt><dd class="mono" id="info-updated">—</dd></div>
+                <div class="info-row"><dt>Polling</dt><dd class="mono" id="info-polling">—</dd></div>
+              </dl>
+              <p class="note">Le credenziali non vengono mai esposte dal frontend: i valori sensibili sono mascherati.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ─────────────── ALLOCAZIONE ─────────────── -->
+      <section class="workspace" id="ws-allocazione" role="tabpanel" aria-labelledby="ws-allocazione-title" hidden>
+        <div class="ws-head">
+          <h1 class="ws-title" id="ws-allocazione-title">Allocazione</h1>
+          <p class="ws-subtitle">Pesi target ERC · vol target 12% · circuit breaker drawdown</p>
+        </div>
+
+        <div class="alloc-kpis" id="alloc-kpis">
+          <div class="metric"><span class="metric-label">VOL REALIZZATA</span><span class="metric-value mono" id="alloc-vol">—</span></div>
+          <div class="metric"><span class="metric-label">ESPOSIZIONE</span><span class="metric-value mono" id="alloc-exposure">—</span></div>
+          <div class="metric"><span class="metric-label">DRAWDOWN</span><span class="metric-value mono" id="alloc-drawdown">—</span></div>
+          <div class="metric"><span class="metric-label">HWM</span><span class="metric-value mono" id="alloc-hwm">—</span></div>
+          <div class="metric"><span class="metric-label">CIRCUIT BREAKER</span><span class="metric-value" id="alloc-cb">—</span></div>
+        </div>
+
+        <section class="panel panel-alloc-table" aria-label="Pesi di allocazione">
+          <header class="panel-head">
+            <h2 class="panel-title">PESI TARGET vs ATTUALI</h2>
+            <div class="panel-head-actions">
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-alloc-refresh" title="Aggiorna allocazione">&#8635;</button>
+            </div>
+          </header>
+          <div class="panel-body panel-body-scroll">
+            <table class="table table-dense" id="allocation-table">
+              <caption class="sr-only">Pesi target, attuali e deviazione per strumento</caption>
+              <thead>
+                <tr>
+                  <th scope="col">STRUMENTO</th>
+                  <th scope="col" class="ta-r">TARGET</th>
+                  <th scope="col" class="ta-r">ATTUALE</th>
+                  <th scope="col" class="ta-r">DEVIAZIONE</th>
+                  <th scope="col">DEVIAZIONE GRAFICA</th>
+                </tr>
+              </thead>
+              <tbody id="allocation-body">
+                <tr class="row-empty"><td colspan="5">Nessun dato</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+    </main>
+
+    <!-- ══════════════════════════ STATUS BAR ══════════════════════════ -->
+    <footer class="status-bar" role="contentinfo">
+      <span class="status-item" id="status-conn">Disconnesso</span>
+      <span class="status-sep" aria-hidden="true">|</span>
+      <span class="status-item" id="status-workspace">Spazio di lavoro: Cruscotto</span>
+      <span class="status-sep" aria-hidden="true">|</span>
+      <span class="status-item" id="status-updated">—</span>
+      <span class="status-spacer"></span>
+      <span class="status-item" id="status-error" role="alert"></span>
+    </footer>
+
+  </div>
+</div>
+
+<div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="false"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -17,6 +17,7 @@
 - 2026-05-20: **Fase B — Backend visibile**: `AppState.current_scan_symbol_changed` + `set_scan_symbol`/`clear_scan_symbol` + bridge in `connect_signal_bus`. `_ScanChip` nella TopBar (dopo engine btn, prima chip trader): StatusDot pulsante + label simbolo + loop name. Si nasconde quando engine fermo o idle >5s. Non committato (in attesa validazione Max).
 - 2026-05-20: **Polish empty-state ChartPanel** (scenario a): `chart.empty_state` IT+EN aggiornata — rimosso riferimento a "Carica Dati Storici" (pulsante rimosso in Fase D), testo ora neutro "Seleziona uno strumento...". Commit `5a63415`.
 - 2026-05-21: **S2 — Signal Registry**: creato `strategies/signal_registry.py` (SignalRegistry: register/unregister, set_weight/set_enabled, compose PER_ASSET/CROSS_ASSET/PAIR, to_dict/from_dict); `StrategyManager` refactored con thin wrapper + property `signal_registry`; `core/signal_bus.py` + `registry_changed`/`weight_updated` Qt signals; `docs/ENGINE_CONSOLIDATION.md` piano in due tempi. QG: PASS su tutti i moduli.
+- 2026-12-23: **Web app HTML/JS** — `web/server.py` (API aiohttp) + `web/static/` (SPA 7 workspace) + `web/tests/test_server.py` (14 test). Backend riusa data feed, indicatori, PatternDetector, Backtester, AllocationEngine e TradingEngine; ordini via SignalBus con engine-gated. Entry point `python main.py web`. QG: 14/14 test, smoke API live, flusso UI avvio→ordine paper→chiusura→stop verificato con Playwright, mobile 390px senza overflow X.
 
 ## Lezioni apprese (permanenti)
 
